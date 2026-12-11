@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 14% 96%;
+    --foreground: 20 14% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 20 14% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 20 14% 11%;
+    --primary: 20 14% 11%;
+    --primary-foreground: 36 20% 96%;
+    --secondary: 34 12% 92%;
+    --secondary-foreground: 20 14% 11%;
+    --muted: 34 12% 93%;
+    --muted-foreground: 24 5% 40%;
+    --accent: 38 92% 50%;
+    --accent-foreground: 24 80% 12%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 30 9% 88%;
+    --input: 30 9% 85%;
+    --ring: 38 92% 42%;
+    --radius: 0.875rem;
+    --brand: 38 92% 50%;
+    --carbon: 20 14% 11%;
+    --sidebar-background: 20 14% 11%;
+    --sidebar-foreground: 36 14% 88%;
+    --sidebar-primary: 38 92% 50%;
+    --sidebar-primary-foreground: 24 80% 12%;
+    --sidebar-accent: 20 10% 17%;
+    --sidebar-accent-foreground: 36 14% 92%;
+    --sidebar-border: 20 8% 20%;
+    --sidebar-ring: 38 92% 50%;
+  }
+
+  * {
+    font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "tnum";
+    overscroll-behavior-y: none;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* بطاقات إحصائية */
+.stat-card {
+  @apply rounded-2xl border bg-card p-4 shadow-sm;
+}
+
+/* شريط سفلي للجوال */
+.tab-active {
+  color: hsl(var(--brand));
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+}

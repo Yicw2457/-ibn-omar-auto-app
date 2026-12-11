@@ -1,0 +1,10 @@
+{
+  "appId": "com.ibnomar.autoservices",
+  "appName": "ابن عمر لخدمات السيارات",
+  "webDir": "dist/public",
+  "server": {
+    "url": "https://inomgdyy5qery.kimi.place",
+    "cleartext": false,
+    "allowNavigation": ["inomgdyy5qery.kimi.place"]
+  }
+}
