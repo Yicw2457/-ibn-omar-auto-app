@@ -1,0 +1,6 @@
+{
+  "name": "ابن عمر لخدمات السيارات",
+  "description": "نظام إدارة متكامل لمحل ابن عمر لخدمات السيارات - بنشر وإسبيرات وخدمات السيارات",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
