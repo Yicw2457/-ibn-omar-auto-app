@@ -6,6 +6,15 @@ android {
     namespace 'com.ibnomar.auto'
     compileSdk 35
 
+    signingConfigs {
+        stable {
+            storeFile file(System.getenv('ANDROID_KEYSTORE_PATH') ?: 'release.keystore')
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('ANDROID_KEY_ALIAS')
+            keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+        }
+    }
+
     sourceSets {
         main {
             assets.srcDir(layout.buildDirectory.dir('generated/web-assets'))
@@ -16,8 +25,18 @@ android {
         applicationId 'com.ibnomar.auto'
         minSdk 23
         targetSdk 35
-        versionCode 3
-        versionName '1.0.2'
+        versionCode 4
+        versionName '1.0.3'
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.stable
+        }
+        release {
+            signingConfig signingConfigs.stable
+            minifyEnabled false
+        }
     }
 }
 

@@ -26,6 +26,14 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
+declare global {
+  interface Window {
+    IbnOmarAndroid?: {
+      saveBackup: (filename: string, contents: string) => boolean;
+    };
+  }
+}
+
 export default function Settings() {
   const user = getSession();
   const navigate = useNavigate();
@@ -294,11 +302,22 @@ function BackupCard() {
   const doExport = async () => {
     try {
       const data = await utils.backup.exportAll.fetch();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const contents = JSON.stringify(data, null, 2);
+      const filename = `نسخة-احتياطية-ابن-عمر-${new Date().toISOString().slice(0, 10)}.json`;
+
+      if (window.IbnOmarAndroid) {
+        if (!window.IbnOmarAndroid.saveBackup(filename, contents)) {
+          throw new Error("تعذر حفظ النسخة الاحتياطية على الهاتف");
+        }
+        toast.success("تم حفظ النسخة الاحتياطية في مجلد التنزيلات");
+        return;
+      }
+
+      const blob = new Blob([contents], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `نسخة-احتياطية-ابن-عمر-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
       toast.success("تم تنزيل النسخة الاحتياطية");

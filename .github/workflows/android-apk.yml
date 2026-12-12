@@ -41,11 +41,30 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build installable debug APK
-        working-directory: android
+      - name: Prepare app signing key
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
+          test -n "$SIGNING_KEYSTORE_BASE64" || {
+            echo "::error::Configure ANDROID_KEYSTORE_BASE64 in repository Actions secrets."
+            exit 1
+          }
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ibnomar-signing.jks"
+          test -s "$RUNNER_TEMP/ibnomar-signing.jks"
+
+      - name: Build signed update APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/ibnomar-signing.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
           for attempt in 1 2 3; do
-            if gradle assembleDebug --no-daemon --max-workers=2; then
+            if gradle assembleRelease --no-daemon --max-workers=2; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -56,7 +75,7 @@ jobs:
 
       - name: Verify APK contains the application UI
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           test "$(stat -c '%s' "$APK")" -gt 1000000
           unzip -l "$APK" | grep -q 'assets/www/index.html'
@@ -67,18 +86,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
-          if gh release view v1.0.2 >/dev/null 2>&1; then
-            gh release upload v1.0.2 "$APK" --clobber
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          if gh release view v1.0.3 >/dev/null 2>&1; then
+            gh release upload v1.0.3 "$APK" --clobber
           else
-            gh release create v1.0.2 "$APK" \
-              --title "ابن عمر لخدمات السيارات Android 1.0.2" \
-              --notes "APK built with the full application UI bundled. Android 10+ is supported (minimum Android 6.0). App data and API requests continue using the existing server and database. Remove an older debug-signed install before installing this version if Android reports a signature conflict."
+            gh release create v1.0.3 "$APK" \
+              --title "ابن عمر لخدمات السيارات Android 1.0.3" \
+              --notes "Android APK with working backup export to the Downloads folder on Android 10+. App data and API requests continue using the existing server and database."
           fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ibn-Omar-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Ibn-Omar-Android-Update
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
