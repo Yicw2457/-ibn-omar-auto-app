@@ -63,17 +63,35 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/www/assets/index-.*\.js'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
+      - name: Install and launch on Android 10
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: default
+          arch: x86
+          disable-animations: true
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -W -n com.ibnomar.auto/.MainActivity
+            sleep 10
+            adb shell pidof com.ibnomar.auto
+            adb shell dumpsys activity activities | grep -q 'com.ibnomar.auto/.MainActivity'
+            if adb logcat -d -s AndroidRuntime:E | grep -q 'FATAL EXCEPTION'; then
+              adb logcat -d -s AndroidRuntime:E
+              exit 1
+            fi
+
       - name: Publish APK GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          if gh release view v1.0.1 >/dev/null 2>&1; then
-            gh release upload v1.0.1 "$APK" --clobber
+          if gh release view v1.0.2 >/dev/null 2>&1; then
+            gh release upload v1.0.2 "$APK" --clobber
           else
-            gh release create v1.0.1 "$APK" \
-              --title "ابن عمر لخدمات السيارات Android 1.0.1" \
-              --notes "Installable Android APK with the full application UI bundled. Application data and API requests continue using the existing server and database."
+            gh release create v1.0.2 "$APK" \
+              --title "ابن عمر لخدمات السيارات Android 1.0.2" \
+              --notes "Android 10 emulator-tested APK with the full application UI bundled. App data and API requests continue using the existing server and database. Remove an older debug-signed install before installing this version if Android reports a signature conflict."
           fi
 
       - name: Upload APK
