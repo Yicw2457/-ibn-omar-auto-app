@@ -6,11 +6,34 @@ android {
     namespace 'com.ibnomar.auto'
     compileSdk 35
 
+    sourceSets {
+        main {
+            assets.srcDir(layout.buildDirectory.dir('generated/web-assets'))
+        }
+    }
+
     defaultConfig {
         applicationId 'com.ibnomar.auto'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.0.1'
     }
+}
+
+def webAssetsDir = layout.buildDirectory.dir('generated/web-assets')
+def webBuildDir = rootProject.file('../dist/public')
+
+tasks.register('copyWebAssets', Copy) {
+    from webBuildDir
+    into webAssetsDir.map { it.dir('www') }
+    doFirst {
+        if (!webBuildDir.isDirectory()) {
+            throw new GradleException('Build the web app before assembling the Android APK.')
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn tasks.named('copyWebAssets')
 }

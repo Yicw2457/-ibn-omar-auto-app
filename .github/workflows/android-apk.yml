@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -13,11 +13,22 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Build web app
+        run: |
+          npm ci
+          npm run build
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -31,6 +42,28 @@ jobs:
           curl -L --fail -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.9-bin.zip
           unzip -q /tmp/gradle.zip -d /tmp
           ANDROID_HOME="$ANDROID_SDK_ROOT" /tmp/gradle-8.9/bin/gradle assembleDebug
+
+      - name: Verify APK contains the application UI
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          test "$(stat -c '%s' "$APK")" -gt 1000000
+          unzip -l "$APK" | grep -q 'assets/www/index.html'
+          unzip -l "$APK" | grep -q 'assets/www/assets/index-.*\.js'
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+
+      - name: Publish APK GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          if gh release view v1.0.1 >/dev/null 2>&1; then
+            gh release upload v1.0.1 "$APK" --clobber
+          else
+            gh release create v1.0.1 "$APK" \
+              --title "ابن عمر لخدمات السيارات Android 1.0.1" \
+              --notes "Installable Android APK with the full application UI bundled. Application data and API requests continue using the existing server and database."
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
